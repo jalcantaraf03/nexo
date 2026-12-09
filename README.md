@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/img/logo.png" alt="Nexo" width="96">
+
 # Nexo
 
 **Portal de documentos de incorporación con un agente de IA que revisa cada archivo en el momento en que se sube.**
