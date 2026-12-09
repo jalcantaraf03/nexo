@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Estilos base de Nexo. Las reglas vienen del sistema de Polaris (polaris-design/src/main.css):
+ * radios por rol, cuatro niveles de elevación, tiempos con nombre y nada de rebotes. Los colores
+ * viven en tailwind.config.js (la escala `slate` lleva el tinte del verde de Nexo).
+ */
+:root {
+  color-scheme: light;
+  font-family: "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #172b3a;
+  background: #f4f8f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { min-width: 320px; margin: 0; overflow-x: hidden; background: #f4f8f7; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+
+/* Títulos: peso 600-700, nunca 900, y sin el interletrado apretado que vuelve todo igual. */
+h1, h2, h3 { font-family: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+.font-black { font-weight: 700; }
+.font-extrabold { font-weight: 600; }
+
+@layer components {
+  /* Tarjeta en reposo: borde + elevación mínima. Se levanta (raised) solo al interactuar. */
+  .surface { @apply rounded-card border border-slate-200 bg-white shadow-hairline; }
+  /* Etiqueta de sección: texto normal, no un rótulo en mayúsculas espaciadas sobre cada título. */
+  .eyebrow { @apply text-xs font-medium text-slate-500; }
+  .muted { @apply text-slate-500; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-control border px-4 text-sm font-semibold transition-[background-color,border-color,box-shadow,transform] duration-short ease-out-quint; }
+  /* Solo el botón principal lleva sombra, y teñida con su propio color: si todo flota, nada destaca. */
+  .btn-primary { @apply border-[#0f766e] bg-[#0f766e] text-white shadow-brand hover:border-[#0b5f5a] hover:bg-[#0b5f5a]; }
+  .btn-secondary { @apply border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50; }
+  .btn-quiet { @apply border-transparent bg-transparent text-[#0f6f68] hover:bg-slate-100; }
+  .field { @apply min-h-9 w-full rounded-control border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/15; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active { transform: scale(.98); }
+}
+
+/* Movimiento: entra subiendo poco y sin pasarse del tamaño final. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; }
+}
+
+@keyframes check-pop {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; }
+}
+
+@keyframes progress-fill {
+  from { transform: scaleX(0); transform-origin: left; }
+  to { transform: scaleX(1); transform-origin: left; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; }
+}
+
+@keyframes soft-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, .16); }
+  50% { box-shadow: 0 0 0 6px rgba(15, 118, 110, 0); }
+}
+
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -20% 0; }
+}
+
+@keyframes scan-line-y {
+  0% { transform: translateY(-120%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(120%); opacity: 0; }
+}
+
+.animate-fade-up { animation: fade-up .3s cubic-bezier(.22, 1, .36, 1) both; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-pop { animation: pop-in .2s cubic-bezier(.22, 1, .36, 1) both; }
+  .motion-check { animation: check-pop .2s cubic-bezier(.22, 1, .36, 1) both; }
+  .motion-progress { animation: progress-fill .5s cubic-bezier(.22, 1, .36, 1) both; }
+  .motion-toast { animation: toast-in .2s cubic-bezier(.22, 1, .36, 1) both; }
+  .motion-pulse { animation: soft-pulse 2s ease-in-out infinite; }
+  .motion-shimmer { background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .7) 45%, transparent 70%); background-size: 220% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+  .motion-scanline { position: relative; overflow: hidden; }
+  .motion-scanline::after { content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 2px; border-radius: 999px; background: rgba(255, 255, 255, .9); animation: scan-line-y 1.35s ease-in-out infinite; }
+  /* Tarjeta clickeable: el objeto sube (140 ms) y su sombra lo sigue (200 ms). */
+  .motion-surface { transition: border-color .2s ease, box-shadow .2s ease, transform .14s cubic-bezier(.22, 1, .36, 1); }
+  .motion-surface:hover { border-color: #bdcdcb; transform: translateY(-1px); box-shadow: 0 6px 22px 0 rgb(13 29 39 / 0.09); }
+}
+
+.surface, .motion-surface { border-radius: 14px; }
+button[aria-pressed="true"].motion-surface { border-color: #0f766e !important; background: #eaf6f3 !important; box-shadow: none !important; }
+aside.fixed.inset-y-0 { background-color: #142d3a !important; }
+aside.fixed.inset-y-0 nav button { min-height: 38px; border-radius: 7px !important; }
+.tour-spotlight { width: 10px !important; height: 10px !important; border: 0 !important; border-radius: 999px !important; background: #77d0c3 !important; box-shadow: 0 0 0 5px rgba(119, 208, 195, .22) !important; animation: tour-beacon 2s ease-in-out infinite; }
+.tour-beacon { width: 10px; height: 10px; border-radius: 999px; background: #77d0c3; box-shadow: 0 0 0 5px rgba(119, 208, 195, .22); animation: tour-beacon 2s ease-in-out infinite; pointer-events: none; }
+.tour-callout { transition: top .2s ease, left .2s ease, opacity .2s ease; }
+
+@keyframes tour-beacon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

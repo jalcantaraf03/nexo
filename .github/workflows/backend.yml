@@ -1,0 +1,66 @@
+name: Backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexo_ci
+      PGSSLMODE: disable
+      PILOT_RECRUITER_PASSWORD: clave-de-prueba-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisión sintáctica
+        run: |
+          # Todos los módulos de src/, también los que se agreguen después.
+          find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Aplicar esquema Postgres (efímero, solo CI)
+        run: |
+          node scripts/apply_schema.mjs sql/001_schema.sql
+          node scripts/apply_schema.mjs sql/002_fix_enums_to_match_real_code.sql
+          node scripts/apply_schema.mjs sql/003_fix_document_requests_missing_unique_constraint.sql
+          node scripts/apply_schema.mjs sql/004_reconcile_schema_with_production_drift.sql
+          node scripts/apply_schema.mjs sql/005_add_missing_request_lifecycle_columns.sql
+          node scripts/apply_schema.mjs sql/006_add_missing_request_document_fields.sql
+          node scripts/apply_schema.mjs sql/007_add_agent_training_state_table.sql
+          node scripts/apply_schema.mjs sql/008_whatsapp_webhook_dedup_unique_index.sql
+          node scripts/apply_schema.mjs sql/009_candidates_address.sql
+
+      - name: Sembrar catálogo de demostración
+        run: node scripts/seed_ci.mjs
+
+      - name: Tests (hard stop documental + webhook WhatsApp)
+        run: npm test
